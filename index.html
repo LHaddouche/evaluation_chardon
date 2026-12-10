@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Évaluation Maison Chardon</title>
+<meta name="claude:search" content="Évaluation interactive d'économie-gestion pour une classe de seconde professionnelle, construite autour d'un institut de beauté fictif. L'élève remplit cinq parties (organigramme, salarié ou indépendant, convention collective et salaires, règlement intérieur, synthèse), génère un PDF de sa copie puis le dépose. Un espace professeur protégé par code fusionne les copies reçues.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carnet d'enquête d'un institut de beauté, chaleureux mais sérieux, phrases courtes pour des 2nde.
+   IDEA: le dossier de mission de la Maison Chardon, deuxième institut à Villers.
+   PICTURE: l'organigramme que l'élève construit se dessine en direct.
+   COLOUR and TYPE: prune profonde, or doux, blanc ; Cormorant Garamond pour les titres, Nunito Sans pour le texte.
+   LAYOUT: une colonne calme, parties numérotées, barre de progression collée en haut. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#1b1219);--card:light-dark(#ffffff,#26192380);--ink:light-dark(#2a1727,#f3e9ef);--mute:light-dark(#6d5a68,#bfaab8);--plum:#4a2145;--plum2:light-dark(#efe3ec,#3a2236);--gold:#c79a3e;--gold2:light-dark(#fbf1dc,#3b2f1b);--line:light-dark(#e6dbe2,#4a3646);--ok:light-dark(#1f7a4d,#6fd3a0);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--plum);color:#fff;padding:clamp(28px,5vw,56px) 0 0}
+.hero .kick{color:#f0d79c;font-weight:700;font-size:14px}
+.hero h1{font-size:clamp(34px,6vw,52px);margin:6px 0 10px}
+.hero p{max-width:62ch;color:#eadbe6;margin:0 0 18px}
+.tabs{display:flex;gap:6px;margin-top:22px}
+.tab{background:transparent;border:0;color:#eadbe6;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.seal{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:#f0d79c}
+.seal span{border:1px solid #f0d79c66;border-radius:99px;padding:3px 12px}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="kick">Évaluation · 2nde Bac Pro MBB · Économie-gestion</div>
+  <h1>Mission Villers : la Maison Chardon s'agrandit</h1>
+  <p>Élise ouvre son deuxième institut, à Villers. Elle n'a plus le temps de tout vérifier. Elle te confie le dossier. À toi de réfléchir comme une vraie professionnelle : il n'y a pas de cours à recopier, seulement des situations à comprendre.</p>
+  <div class="seal"><span>S311 Organigramme</span><span>S315 Salarié / indépendant</span><span>S316 Convention collective</span><span>S317 Règlement intérieur</span></div>
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" id="t-eleve" aria-selected="true">Ma copie</button>
+   <button class="tab" role="tab" id="t-prof" aria-selected="false">Espace professeur</button>
+  </div>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
+.meter{flex:1;height:10px;border-radius:99px;background:var(--plum2);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.bar b{font-size:14px;white-space:nowrap}
+.part{padding:34px 0 8px}
+.part h2{font-size:clamp(28px,4.4vw,40px);margin-bottom:4px}
+.pts{font-weight:800;color:var(--gold);font-size:14px}
+.story{background:var(--gold2);border-left:4px solid var(--gold);padding:14px 18px;border-radius:0 12px 12px 0;margin:14px 0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.q h3{font-family:"Nunito Sans",sans-serif;font-size:17px;font-weight:800;margin-bottom:6px;line-height:1.35}
+.q .help{color:var(--mute);font-size:14.5px;margin:0 0 10px}
+textarea,input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chips input{accent-color:var(--plum);width:18px;height:18px}
+.chips label:has(input:checked){border-color:var(--gold);background:var(--gold2);font-weight:700}
+.id{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.id label{font-size:14px;font-weight:700}
+@media(max-width:600px){.id{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="bar" id="bar"><div class="wrap"><div class="meter"><i id="meter"></i></div><b id="pct">0 % rempli</b></div></div>
+
+<main id="eleve">
+<div class="wrap">
+
+<section class="part">
+ <div class="q">
+  <h3>Qui es-tu ?</h3>
+  <div class="id">
+   <label>Nom<input type="text" data-k="nom" autocomplete="family-name"></label>
+   <label>Prénom<input type="text" data-k="prenom" autocomplete="given-name"></label>
+   <label>Classe<input type="text" data-k="classe" placeholder="2nde MBB"></label>
+  </div>
+  <p class="help" style="margin-top:10px">Ton travail s'enregistre tout seul sur cet appareil. Tu peux fermer la page et revenir plus tard, sur le même appareil et le même navigateur.</p>
+ </div>
+</section>
+
+<!-- PARTIE A -->
+<style>
+.people{display:grid;gap:10px}
+.person{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.person p{margin:0;font-size:15px}.person p b{display:block;font-size:16px}
+.person select{font-size:15px}
+@media(max-width:700px){.person{grid-template-columns:minmax(0,1fr)}}
+.tree{margin-top:14px;background:var(--plum2);border-radius:14px;padding:16px;overflow-x:auto}
+.tree ul{list-style:none;margin:0;padding-left:22px;border-left:2px solid var(--gold)}
+.tree>ul{border:0;padding:0}
+.tree li{margin:8px 0;position:relative}
+.tree li li::before{content:"";position:absolute;left:-22px;top:16px;width:18px;border-top:2px solid var(--gold)}
+.node{display:inline-block;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14.5px;white-space:nowrap}
+.node small{color:var(--mute)}
+.ext{margin-top:10px;font-size:14.5px;color:var(--mute)}
+</style>
+<section class="part" id="pA">
+ <h2>A · Qui fait quoi à Villers ?</h2>
+ <div class="pts">S311 · 4 points</div>
+ <div class="story">Premier jour à Villers. Romane, la nouvelle apprentie, ne sait pas à qui demander ses horaires. Chacun se présente. À toi de construire l'organigramme du nouvel institut.</div>
+ <div class="q">
+  <h3>A1. Lis chaque témoignage, puis choisis pour chaque personne son supérieur direct et son pôle.</h3>
+  <p class="help">Le supérieur direct, c'est la personne qui lui donne ses ordres et valide son travail. L'organigramme se dessine en dessous au fur et à mesure.</p>
+  <div class="people" id="people"></div>
+  <div class="tree" id="tree" aria-live="polite"></div>
+ </div>
+ <div class="q">
+  <h3>A2. Bilal raconte : « À 14 h, Chloé me demande de faire un soin. Au même moment, Mélissa me demande d'aller aider Océane à l'accueil. » À qui Bilal doit-il obéir ? Explique en t'appuyant sur ton organigramme.</h3>
+  <textarea data-k="a2"></textarea>
+ </div>
+ <div class="q">
+  <h3>A3. Élise hésite : « Kenza gère nos réseaux sociaux toutes les semaines. Je la mets dans l'organigramme ? » Donne-lui ton avis et justifie.</h3>
+  <textarea data-k="a3"></textarea>
+ </div>
+</section>
+
+<!-- PARTIE B -->
+<style>
+.grid2{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
+.row .chips label{padding:6px 12px;font-size:14.5px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr)}}
+.ctr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:center;padding:6px 0}
+@media(max-width:600px){.ctr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="part" id="pB">
+ <h2>B · Le cas Maëlle</h2>
+ <div class="pts">S315 · 5 points</div>
+ <div class="story">Maëlle fait les massages à Villers. Elle est inscrite comme micro-entrepreneuse. Mais Bilal s'étonne : « Elle a l'air de travailler exactement comme nous… »</div>
+ <div class="q">
+  <h3>B1. Pour chaque fait, décide : est-ce un indice qu'elle est indépendante, ou un indice qu'elle est sous les ordres de l'institut ?</h3>
+  <div class="grid2" id="facts"></div>
+ </div>
+ <div class="q">
+  <h3>B2. Ton verdict : Maëlle est…</h3>
+  <div class="chips">
+   <label><input type="radio" name="b2" data-k="b2" value="Vraiment indépendante">Vraiment indépendante</label>
+   <label><input type="radio" name="b2" data-k="b2" value="En réalité une salariée">En réalité une salariée</label>
+   <label><input type="radio" name="b2" data-k="b2" value="Impossible à savoir">Impossible à savoir</label>
+  </div>
+ </div>
+ <div class="q">
+  <h3>B3. Justifie ton verdict : cite au moins 3 faits, donne le mot-clé qui fait la différence, et dis ce que risque Élise.</h3>
+  <textarea data-k="b3" style="min-height:140px"></textarea>
+ </div>
+ <div class="q">
+  <h3>B4. Réfléchis : pourquoi un employeur pourrait-il préférer faire travailler quelqu'un « à son compte » plutôt que de l'embaucher ? Et qu'est-ce que Maëlle y perd ?</h3>
+  <textarea data-k="b4"></textarea>
+ </div>
+ <div class="q">
+  <h3>B5. Quel contrat ou document pour chaque situation ?</h3>
+  <div id="contracts"></div>
+ </div>
+</section>
+
+<!-- PARTIE C -->
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{font-size:13.5px;color:var(--mute);font-weight:800}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.smic{display:flex;gap:12px;align-items:center;background:var(--plum);color:#fff;border-radius:12px;padding:12px 16px;margin-top:12px}
+.smic b{font-size:22px;color:#f0d79c;white-space:nowrap}
+.pay td input,.pay td select{min-width:92px;font-size:15px;padding:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}}
+</style>
+<section class="part" id="pC">
+ <h2>C · Les fiches de paie de Villers</h2>
+ <div class="pts">S316 · 5 points</div>
+ <div class="story">Le cabinet comptable a préparé les premières fiches de paie de Villers. Élise te demande de tout vérifier avant de les distribuer. Tous les salariés travaillent 35 heures par semaine.</div>
+ <div class="q">
+  <h3>Document · Grille de la convention collective de l'esthétique-cosmétique (IDCC 3032)</h3>
+  <p class="help">Avenant n° 43 du 22 janvier 2026, en vigueur depuis le 1er juin 2026. Repères de poste simplifiés.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Coef.</th><th>Repère de poste</th><th class="n">Minimum brut mensuel</th></tr></thead>
+   <tbody id="grid"></tbody>
+  </table></div>
+  <div class="smic"><span>SMIC mensuel brut pour 35 h, depuis le 1er juin 2026</span><b>1 867,02 €</b></div>
+ </div>
+ <div class="q">
+  <h3>C1. Vérifie chaque fiche de paie.</h3>
+  <p class="help">Pour chaque salarié : trouve son coefficient, le minimum de la convention, puis le montant qui s'applique vraiment. Écris l'écart (ce qui manque, ou 0).</p>
+  <div class="scroll"><table class="stack pay">
+   <thead><tr><th>Salarié</th><th class="n">Salaire versé</th><th>Coefficient</th><th>Minimum convention</th><th>Montant à respecter</th><th>Légal ?</th><th>Il manque</th></tr></thead>
+   <tbody id="pay"></tbody>
+  </table></div>
+ </div>
+ <div class="q">
+  <h3>C2. Pour Noa, le minimum de la convention est plus bas que le SMIC. Comment est-ce possible, et quelle règle l'employeur doit-il appliquer ? Explique avec tes mots.</h3>
+  <textarea data-k="c2"></textarea>
+ </div>
+ <div class="q">
+  <h3>C3. Bilal râle : « Chloé a 6 ans d'expérience et son minimum n'est que de 56 € au-dessus du mien. » Est-ce juste à ton avis ? Propose deux moyens concrets pour qu'Élise récompense l'expérience de Chloé.</h3>
+  <textarea data-k="c3"></textarea>
+ </div>
+</section>
+
+<!-- PARTIE D -->
+<style>
+.art{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--bg)}
+.art q{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:700;margin-bottom:10px;quotes:"« " " »"}
+.art textarea{min-height:70px;margin-top:10px}
+</style>
+<section class="part" id="pD">
+ <h2>D · Le règlement intérieur de Villers</h2>
+ <div class="pts">S317 · 4 points</div>
+ <div class="story">Mélissa a rédigé un brouillon de règlement intérieur pour Villers. Avant de l'afficher, Élise veut ton avis article par article.</div>
+ <div class="q">
+  <h3>D1. Pour chaque article : autorisé ou interdit ? Explique pourquoi en une phrase.</h3>
+  <div id="arts"></div>
+ </div>
+ <div class="q">
+  <h3>D2. À toi : écris 2 nouvelles règles pour Villers, légales et utiles. Pour chacune, explique pourquoi elle est justifiée par le travail.</h3>
+  <textarea data-k="d2" style="min-height:130px"></textarea>
+ </div>
+</section>
+
+<!-- PARTIE E -->
+<section class="part" id="pE">
+ <h2>E · Le conseil à Romane</h2>
+ <div class="pts">Synthèse · 2 points</div>
+ <div class="story">Romane reçoit un message d'une amie : « Viens bosser le samedi dans mon bar à ongles. Pas de contrat, je te paie 50 € en liquide. Ou alors tu te mets auto-entrepreneuse, c'est plus simple. »</div>
+ <div class="q">
+  <h3>E1. Écris la réponse que tu donnerais à Romane (6 à 10 lignes). Utilise au moins 3 notions vues dans le cours : statut, contrat, salaire minimum, droits…</h3>
+  <textarea data-k="e1" style="min-height:170px"></textarea>
+ </div>
+</section>
+
+<style>
+.send{background:var(--plum);color:#fff;border-radius:20px;padding:24px;margin:30px 0 50px}
+.send h2{font-size:32px;margin-bottom:8px;color:#fff}
+.send p{color:#eadbe6;margin:6px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+@media(max-width:640px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:#ffffff14;border-radius:14px;padding:16px}
+.step b{color:#f0d79c}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--gold);color:#241020;font-weight:800;text-decoration:none;margin-top:10px}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.msg{margin-top:10px;font-weight:700;color:#f0d79c;min-height:1.4em}
+.missing{font-size:14px;color:#f7c6c0}
+</style>
+<section class="send">
+ <h2>Terminer et envoyer</h2>
+ <p>Relis-toi. Quand tu es prête ou prêt, fais les deux étapes dans l'ordre.</p>
+ <div class="steps">
+  <div class="step"><b>Étape 1</b><br>Crée le PDF de ta copie. Il se télécharge sur ton appareil.<br><button class="btn" id="mkpdf">Créer mon PDF</button><div class="msg" id="pdfmsg"></div><div class="missing" id="missing"></div></div>
+  <div class="step"><b>Étape 2</b><br>Ouvre le dépôt du professeur, puis glisse ou choisis ton PDF. Pas besoin de compte.<br><a class="btn" id="depot" href="https://nuage16.apps.education.fr/index.php/s/sdHbMGAXoa624xY" target="_blank" rel="noopener">Déposer ma copie</a><p style="font-size:13.5px;word-break:break-all">Si le bouton ne marche pas, copie ce lien : nuage16.apps.education.fr/index.php/s/sdHbMGAXoa624xY</p></div>
+ </div>
+</section>
+
+</div>
+</main>
+
+<!-- ESPACE PROF -->
+<style>
+#prof{display:none;padding:30px 0 60px}
+.lock{max-width:420px;margin:30px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
+.lock h2{font-size:30px;margin-bottom:8px}
+.lock input{text-align:center;margin-top:10px;letter-spacing:.08em}
+.drop{border:2px dashed var(--gold);border-radius:16px;padding:26px;text-align:center;background:var(--gold2);margin:14px 0}
+.drop.on{background:var(--plum2)}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.kpi{background:var(--plum2);border-radius:12px;padding:10px 16px}
+.kpi b{display:block;font-size:26px;font-family:"Cormorant Garamond",serif}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.bar0{height:8px;border-radius:99px;background:var(--plum2);overflow:hidden;min-width:70px}.bar0 i{display:block;height:100%;background:var(--gold)}
+</style>
+<section id="prof">
+ <div class="wrap">
+  <div class="lock" id="lock">
+   <h2>Espace professeur</h2>
+   <p class="help" style="color:var(--mute)">Entre le code d'accès.</p>
+   <form id="lockf"><input type="password" id="code" autocomplete="off" aria-label="Code d'accès"><button class="btn" type="submit">Entrer</button></form>
+   <div id="lockmsg" style="color:var(--bad);font-weight:700;margin-top:8px"></div>
+  </div>
+  <div id="desk" hidden>
+   <h2 style="font-size:36px">Les copies de la classe</h2>
+   <div class="q">
+    <h3>1. Récupère les copies déposées</h3>
+    <p class="help">Ouvre ton dossier sur apps.education (Nuage), sélectionne tout, puis « Télécharger » : tu obtiens un fichier .zip avec toutes les copies.</p>
+    <a class="btn ghost" href="https://nuage16.apps.education.fr/" target="_blank" rel="noopener">Ouvrir mon Nuage apps.education</a>
+   </div>
+   <div class="q">
+    <h3>2. Dépose ici le .zip ou tous les PDF d'un coup</h3>
+    <div class="drop" id="drop">Glisse le .zip ou les PDF ici<br><label class="btn" style="cursor:pointer">Choisir les fichiers<input type="file" id="files" accept=".pdf,.zip" multiple hidden></label></div>
+    <div class="msg" id="loadmsg" style="color:var(--ink)"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Élève</th><th>Classe</th><th>Rempli</th><th>Fichier</th></tr></thead><tbody id="list"></tbody></table></div>
+   </div>
+   <div class="q">
+    <h3>3. Télécharge tout en une fois</h3>
+    <p class="help">Un seul PDF avec toutes les copies, triées par nom, pour lire ou imprimer. Et le fichier des réponses à me renvoyer pour la correction et le tableau des notes.</p>
+    <div class="tools">
+     <button class="btn" id="merge" aria-disabled="true">Toutes les copies en 1 PDF</button>
+     <button class="btn ghost" id="json" aria-disabled="true">Fichier des réponses pour la correction</button>
+    </div>
+    <div class="msg" id="deskmsg" style="color:var(--ink)"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const KEY='chardon-villers-eval-v1';
+const HASH='c13b7e723a37a032895e421766570ff2bdf589e86cd57a4b3f9a3092ba8bd4d8';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Données ---------- */
+const PEOPLE=[
+ ['elise','Élise','fondatrice',"« Je dirige les deux instituts, Tomblaine et Villers. Je recrute et je fixe les prix. »"],
+ ['melissa','Mélissa','responsable de Villers',"« Élise m'a confié Villers. Je fais les plannings et je valide les congés de toute l'équipe ici. »"],
+ ['chloe','Chloé','esthéticienne confirmée',"« 6 ans d'expérience. Je fais les soins en cabine et je suis la tutrice de Romane. »"],
+ ['bilal','Bilal','esthéticien',"« CAP depuis 2 ans, je fais les soins en cabine. Mes congés, je les demande à Mélissa. »"],
+ ['romane','Romane','apprentie CAP',"« Je suis en apprentissage. Chloé me forme au quotidien et suit mes progrès. »"],
+ ['oceane','Océane','accueil et boutique',"« Je gère l'accueil, les rendez-vous et je conseille en boutique. C'est Mélissa qui organise mon travail. »"],
+ ['netclair','Net & Clair','société de nettoyage',"« On passe chaque soir faire le ménage. On envoie une facture à l'institut chaque mois. »"],
+ ['kenza','Kenza','community manager',"« Je gère les réseaux sociaux de plusieurs instituts. Je travaille à mon compte et je facture à l'heure. »"]
+];
+const SUPS=['— choisir —','Personne (sommet)','Élise','Mélissa','Chloé','Bilal','Océane','Hors organigramme'];
+const POLES=['— choisir —','Direction','Pôle soins','Pôle accueil-vente','Prestataire extérieur'];
+const FACTS=[
+ "Mélissa lui fixe son planning chaque semaine",
+ "Elle envoie une facture à l'institut à la fin du mois",
+ "Elle doit demander à Mélissa l'autorisation de prendre des vacances",
+ "Elle a un numéro SIRET de micro-entrepreneuse",
+ "Mélissa contrôle la durée de ses massages et lui fait des reproches",
+ "L'institut est son seul et unique client",
+ "Elle utilise la table, les huiles et la tenue de l'institut",
+ "Elle a choisi elle-même son tarif horaire au départ"
+];
+const FOPT=['Indépendante','Sous les ordres'];
+const CONTRACTS=[
+ ["Remplacer Chloé pendant son arrêt maladie de 2 mois",'b5_1'],
+ ["Garder Bilal durablement dans l'équipe",'b5_2'],
+ ["Romane, qui prépare son CAP en alternance",'b5_3'],
+ ["Toi, en PFMP de 4 semaines à Villers",'b5_4']
+];
+const COPT=['— choisir —','CDI','CDD','Contrat d\'apprentissage','Convention de stage','Facture de prestation'];
+const GRID=[[135,'Aide esthéticien(ne)','1 848 €'],[150,'Esthéticien(ne), CAP','1 861 €'],[160,'Esthéticien(ne) qualifié(e)','1 877 €'],[175,'Esthéticien(ne) expérimenté(e)','1 895 €'],[180,'Esthéticien(ne) confirmé(e)','1 917 €'],[200,'Esthéticien(ne) hautement qualifié(e)','1 995 €'],[230,'Adjoint(e) du manager (agent de maîtrise)','2 072 €'],[250,'Agent de maîtrise','2 300 €'],[270,'Cadre','2 834 €'],[300,'Cadre','3 875 €']];
+const PAY=[['noa','Noa, aide esthéticienne (renfort)','1 850 €'],['bilal','Bilal, esthéticien CAP','1 870 €'],['chloe','Chloé, esthéticienne confirmée','1 900 €'],['melissa','Mélissa, responsable (agent de maîtrise)','2 350 €']];
+const ARTS=[
+ "Tout oubli de tunique sera sanctionné par une retenue de 10 € sur le salaire.",
+ "Les chaussures fermées et antidérapantes sont obligatoires en cabine.",
+ "Il est interdit de fumer et de vapoter dans l'institut.",
+ "Seuls les hommes peuvent être recrutés à l'accueil, pour rassurer les clientes le soir.",
+ "Il est interdit de publier sur ses réseaux personnels des photos des clientes ou de leurs soins.",
+ "Il est interdit d'être en couple avec un ou une collègue de l'institut."
+];
+
+/* ---------- Rendu des questions ---------- */
+const opt=(arr)=>arr.map((o,i)=>`<option value="${i?esc(o):''}">${esc(o)}</option>`).join('');
+$('#people').innerHTML=PEOPLE.map(([id,n,r,t])=>`<div class="person"><p><b>${n} · ${r}</b>${esc(t)}</p><select data-k="org_${id}_sup" aria-label="Supérieur direct de ${n}">${opt(SUPS)}</select><select data-k="org_${id}_pole" aria-label="Pôle de ${n}">${opt(POLES)}</select></div>`).join('');
+$('#facts').innerHTML=FACTS.map((f,i)=>`<div class="row"><span>${i+1}. ${esc(f)}</span><div class="chips">${FOPT.map(o=>`<label><input type="radio" name="b1_${i}" data-k="b1_${i}" value="${o}">${o}</label>`).join('')}</div></div>`).join('');
+$('#contracts').innerHTML=CONTRACTS.map(([t,k])=>`<div class="ctr"><span>${esc(t)}</span><select data-k="${k}">${opt(COPT)}</select></div>`).join('');
+$('#grid').innerHTML=GRID.map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td><td class="n">${g[2]}</td></tr>`).join('');
+const LEG=['—','Oui','Non'];
+$('#pay').innerHTML=PAY.map(([k,n,s])=>`<tr><td><b>${n}</b></td><td class="n">${s}</td><td><input type="text" inputmode="numeric" data-k="c1_${k}_coef"></td><td><input type="text" inputmode="decimal" data-k="c1_${k}_min"></td><td><input type="text" inputmode="decimal" data-k="c1_${k}_app"></td><td><select data-k="c1_${k}_leg">${LEG.map((o,i)=>`<option value="${i?o:''}">${o}</option>`).join('')}</select></td><td><input type="text" inputmode="decimal" data-k="c1_${k}_ecart"></td></tr>`).join('');
+$('#arts').innerHTML=ARTS.map((a,i)=>`<div class="art"><q>Article ${i+1} · ${esc(a)}</q><div class="chips">${['Autorisé','Interdit'].map(o=>`<label><input type="radio" name="d1_${i}" data-k="d1_${i}" value="${o}">${o}</label>`).join('')}</div><textarea data-k="d1_${i}_why" placeholder="Pourquoi ?"></textarea></div>`).join('');
+
+/* ---------- État, sauvegarde ---------- */
+let A={};
+try{A=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){A={}}
+const inputs=()=>[...document.querySelectorAll('#eleve [data-k]')];
+for(const el of inputs()){const k=el.dataset.k;if(A[k]==null)continue;if(el.type==='radio')el.checked=(el.value===A[k]);else el.value=A[k]}
+const REQ=[...new Set(inputs().map(e=>e.dataset.k))];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}}
+function progress(){const done=REQ.filter(k=>String(A[k]||'').trim()).length;const p=Math.round(done/REQ.length*100);$('#meter').style.width=p+'%';$('#pct').textContent=p+' % rempli';return p}
+document.addEventListener('input',onIn);document.addEventListener('change',onIn);
+function onIn(e){const el=e.target;if(!el.dataset||!el.dataset.k||!el.closest('#eleve'))return;if(el.type==='radio'){if(el.checked)A[el.dataset.k]=el.value}else A[el.dataset.k]=el.value;save();progress();if(el.dataset.k.startsWith('org_'))tree()}
+
+/* ---------- Organigramme en direct ---------- */
+const NAME=Object.fromEntries(PEOPLE.map(p=>[p[0],p]));
+const BYNAME={'Élise':'elise','Mélissa':'melissa','Chloé':'chloe','Bilal':'bilal','Océane':'oceane'};
+function tree(){
+ const sup=id=>A['org_'+id+'_sup']||'';
+ const kids=parent=>PEOPLE.filter(p=>p[0]!==parent&&BYNAME[sup(p[0])]===parent).map(p=>p[0]);
+ const node=(id,seen)=>{if(seen.has(id))return'';seen.add(id);const p=NAME[id];const pole=A['org_'+id+'_pole']||'';const k=kids(id);return `<li><span class="node"><b>${esc(p[1])}</b> <small>${esc(p[2])}${pole?' · '+esc(pole):''}</small></span>${k.length?'<ul>'+k.map(c=>node(c,seen)).join('')+'</ul>':''}</li>`};
+ const roots=PEOPLE.filter(p=>sup(p[0])==='Personne (sommet)').map(p=>p[0]);
+ const seen=new Set();let h=roots.length?'<ul>'+roots.map(r=>node(r,seen)).join('')+'</ul>':'<p class="help" style="margin:0">Choisis d\'abord qui est au sommet.</p>';
+ const out=PEOPLE.filter(p=>sup(p[0])==='Hors organigramme').map(p=>p[1]);
+ const left=PEOPLE.filter(p=>!seen.has(p[0])&&sup(p[0])&&sup(p[0])!=='Hors organigramme').map(p=>p[1]);
+ if(out.length)h+=`<div class="ext">Hors organigramme : ${esc(out.join(', '))}</div>`;
+ if(left.length)h+=`<div class="ext">Pas encore reliés au sommet : ${esc(left.join(', '))}</div>`;
+ $('#tree').innerHTML=h;
+}
+tree();progress();
+
+/* ---------- Téléchargements (page Claude ou fichier autonome) ---------- */
+/* Dans la page Claude : passage obligé par le service de téléchargement, avec les octets du fichier (pas de Blob).
+   En fichier autonome : téléchargement classique du navigateur. */
+const INCLAUDE=!!(window.claude&&typeof claude.use==='function');
+const DLP=INCLAUDE?claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const MIME={pdf:'application/pdf',json:'application/json'};
+async function saveFile(name,bytes){
+ // bytes : Uint8Array ou chaîne
+ const u8=typeof bytes==='string'?new TextEncoder().encode(bytes):bytes;
+ if(INCLAUDE){
+  const DL=await Promise.race([DLP,new Promise(r=>setTimeout(()=>r(null),8000))]);
+  if(!DL)return 'indispo';
+  try{await DL.save({filename:name,data:u8.slice().buffer});return 'ok'}
+  catch(e){return e&&e.code==='declined'?'annule':'indispo'}
+ }
+ try{const ext=name.split('.').pop();const blob=new Blob([u8],{type:MIME[ext]||'application/octet-stream'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.type=blob.type;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return 'ok'}catch(e){return 'indispo'}
+}
+const SAVEMSG={annule:'Le téléchargement a été annulé. Réessaie.',indispo:'Le téléchargement ne marche pas ici. Ouvre l\'évaluation sur un ordinateur ou dans un navigateur (Chrome, Safari), puis réessaie : tes réponses sont gardées sur cet appareil.'};
+
+/* ---------- PDF de la copie ---------- */
+const clean=s=>String(s??'').replace(/[‘’ʼ]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/…/g,'...').replace(/[–—]/g,'-').replace(/[  ]/g,' ').replace(/€/g,'EUR').replace(/[^\x09\x0A\x0D\x20-\xFF]/g,'');
+const v=k=>String(A[k]||'').trim()||'(sans réponse)';
+function sections(){
+ const S=[];
+ S.push(['A · Organigramme (S311) /4',[
+  ...PEOPLE.map(p=>`${p[1]} (${p[2]}) : supérieur = ${v('org_'+p[0]+'_sup')} ; pôle = ${v('org_'+p[0]+'_pole')}`),
+  'A2. Bilal doit obéir à qui ?\n'+v('a2'),
+  'A3. Kenza dans l\'organigramme ?\n'+v('a3')]]);
+ S.push(['B · Le cas Maëlle (S315) /5',[
+  ...FACTS.map((f,i)=>`B1.${i+1} ${f} -> ${v('b1_'+i)}`),
+  'B2. Verdict : '+v('b2'),
+  'B3. Justification\n'+v('b3'),
+  'B4. Pourquoi un employeur préférerait un indépendant ?\n'+v('b4'),
+  ...CONTRACTS.map(([t,k])=>`B5. ${t} -> ${v(k)}`)]]);
+ S.push(['C · Fiches de paie (S316) /5',[
+  ...PAY.map(([k,n,s])=>`${n}, versé ${s} : coef ${v('c1_'+k+'_coef')} ; minimum convention ${v('c1_'+k+'_min')} ; à respecter ${v('c1_'+k+'_app')} ; légal ${v('c1_'+k+'_leg')} ; il manque ${v('c1_'+k+'_ecart')}`),
+  'C2. Convention plus basse que le SMIC\n'+v('c2'),
+  'C3. Expérience de Chloé\n'+v('c3')]]);
+ S.push(['D · Règlement intérieur (S317) /4',[
+  ...ARTS.map((a,i)=>`Art. ${i+1} "${a}" -> ${v('d1_'+i)}\nPourquoi : ${v('d1_'+i+'_why')}`),
+  'D2. Mes 2 règles\n'+v('d2')]]);
+ S.push(['E · Conseil à Romane /2',[v('e1')]]);
+ return S;
+}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+const fname=()=>{const n=clean(A.nom||'NOM').toUpperCase(),p=clean(A.prenom||'Prenom');return (n+'_'+p).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_-]+/g,'-')+'_Eval_Chardon.pdf'};
+
+$('#mkpdf').addEventListener('click',async()=>{
+ const m=$('#pdfmsg');m.textContent='';
+ if(!String(A.nom||'').trim()||!String(A.prenom||'').trim()){m.textContent='Écris ton nom et ton prénom tout en haut.';$('#nom')?.focus();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(!window.jspdf){m.textContent='Le module PDF n\'a pas chargé. Vérifie ta connexion et recharge la page (tes réponses sont gardées).';return}
+ const empty=REQ.filter(k=>!String(A[k]||'').trim()).length;
+ $('#missing').textContent=empty?`Attention : ${empty} réponse(s) encore vide(s). Tu peux quand même envoyer.`:'';
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+ const W=210,M=16,TW=W-2*M;let y=18;
+ const need=h=>{if(y+h>282){doc.addPage();y=18}};
+ const para=(t,size,style,color)=>{doc.setFont('helvetica',style||'normal');doc.setFontSize(size);doc.setTextColor(...(color||[40,23,39]));for(const line of doc.splitTextToSize(clean(t),TW)){need(size*.45);doc.text(line,M,y);y+=size*.45}};
+ doc.setFillColor(74,33,69);doc.rect(0,0,W,30,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(clean('Évaluation · Mission Villers · Maison Chardon'),M,13);
+ doc.setFontSize(11);doc.setFont('helvetica','normal');doc.text(clean(`${(A.nom||'').toUpperCase()} ${A.prenom||''} · ${A.classe||''} · rendu le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`),M,22);
+ y=40;
+ for(const [title,items] of sections()){need(14);y+=3;para(title,13,'bold',[160,118,40]);y+=1;for(const it of items){para(it,10.5,'normal');y+=2.2}}
+ need(10);y+=4;para('Note : ........ / 20',12,'bold');
+ doc.setProperties({title:'Eval Chardon - '+clean(A.nom||'')+' '+clean(A.prenom||''),author:clean((A.prenom||'')+' '+(A.nom||'')),creator:'Maison Chardon eval',subject:'CHARDON1:'+b64(JSON.stringify({...A,_rendu:new Date().toISOString(),_rempli:progress()}))});
+ const bytes=new Uint8Array(doc.output('arraybuffer'));
+ const r=await saveFile(fname(),bytes);
+ m.textContent=r==='ok'?`PDF créé : ${fname()}. Vérifie qu'il est bien dans tes téléchargements, puis passe à l'étape 2.`:SAVEMSG[r];
+});
+
+/* ---------- Onglets + code prof ---------- */
+function show(t){const p=t==='prof';$('#eleve').style.display=p?'none':'';$('#bar').style.display=p?'none':'';$('#prof').style.display=p?'block':'none';$('#t-eleve').setAttribute('aria-selected',!p);$('#t-prof').setAttribute('aria-selected',p)}
+$('#t-eleve').onclick=()=>show('eleve');$('#t-prof').onclick=()=>{show('prof');if(!$('#desk').hidden)return;setTimeout(()=>$('#code').focus(),50)};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('#lockf').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha($('#code').value.trim().toUpperCase())}catch(err){$('#lockmsg').textContent='Ce navigateur ne peut pas vérifier le code.';return}
+ if(h===HASH){$('#lock').hidden=true;$('#desk').hidden=false;loadLibs()}else{$('#lockmsg').textContent='Code incorrect.';$('#code').value=''}});
+
+/* ---------- Espace prof : import, fusion, export ---------- */
+let LIBS=null;
+function addScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function loadLibs(){if(!LIBS)LIBS=Promise.all([addScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'),addScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js')]);return LIBS}
+let COPIES=[];
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+async function readFiles(list){
+ const lm=$('#loadmsg');lm.textContent='Lecture des fichiers…';
+ try{await loadLibs()}catch(e){lm.textContent='Les outils PDF n\'ont pas chargé. Vérifie la connexion puis réessaie.';return}
+ const pdfs=[];
+ for(const f of list){
+  if(/\.zip$/i.test(f.name)){const z=await JSZip.loadAsync(f);for(const [n,e] of Object.entries(z.files)){if(!e.dir&&/\.pdf$/i.test(n)&&!/__MACOSX/.test(n))pdfs.push({name:n.split('/').pop(),bytes:await e.async('uint8array')})}}
+  else if(/\.pdf$/i.test(f.name))pdfs.push({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())});
+ }
+ let bad=0;
+ for(const p of pdfs){
+  try{const d=await PDFLib.PDFDocument.load(p.bytes,{updateMetadata:false,ignoreEncryption:true});const sub=d.getSubject()||'';let data=null;if(sub.startsWith('CHARDON1:'))data=dec(sub.slice(9));
+   const key=data?((data.nom||'')+'|'+(data.prenom||'')).toLowerCase():p.name;
+   const prev=COPIES.findIndex(c=>c.key===key);const item={key,name:p.name,bytes:p.bytes,data};
+   if(prev>=0){if(!data||!COPIES[prev].data||String(data._rendu)>String(COPIES[prev].data._rendu))COPIES[prev]=item}else COPIES.push(item);
+  }catch(e){bad++}
+ }
+ COPIES.sort((a,b)=>(a.data?.nom||a.name).localeCompare(b.data?.nom||b.name,'fr'));
+ lm.textContent=`${pdfs.length} PDF lus.`+(bad?` ${bad} fichier(s) illisible(s) ignoré(s).`:'');
+ renderList();
+}
+function renderList(){
+ const withData=COPIES.filter(c=>c.data);
+ $('#kpis').innerHTML=`<div class="kpi"><b>${COPIES.length}</b>copies</div><div class="kpi"><b>${withData.length}</b>lisibles par Claude</div><div class="kpi"><b>${withData.length?Math.round(withData.reduce((s,c)=>s+(c.data._rempli||0),0)/withData.length):0} %</b>rempli en moyenne</div>`;
+ $('#list').innerHTML=COPIES.map(c=>{const d=c.data||{};const r=d._rempli??null;return `<tr><td><b>${esc((d.nom||'').toUpperCase())} ${esc(d.prenom||'')}</b>${c.data?'':' <small>(PDF sans réponses intégrées)</small>'}</td><td>${esc(d.classe||'')}</td><td>${r==null?'—':`<div class="bar0"><i style="width:${Number(r)||0}%"></i></div>`}</td><td><small>${esc(c.name)}</small></td></tr>`}).join('');
+ for(const id of ['#merge','#json'])$(id).setAttribute('aria-disabled',COPIES.length?'false':'true');
+}
+const drop=$('#drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('on'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('on');readFiles([...e.dataTransfer.files])});
+$('#files').addEventListener('change',e=>{readFiles([...e.target.files]);e.target.value=''});
+$('#merge').addEventListener('click',async()=>{
+ const dm=$('#deskmsg');dm.textContent='Fusion en cours…';
+ try{const out=await PDFLib.PDFDocument.create();for(const c of COPIES){const d=await PDFLib.PDFDocument.load(c.bytes,{ignoreEncryption:true});const pages=await out.copyPages(d,d.getPageIndices());pages.forEach(p=>out.addPage(p))}
+  const bytes=await out.save();const r=await saveFile('Copies_Eval_Chardon_'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.pdf',bytes);dm.textContent=r==='ok'?`${COPIES.length} copies réunies dans un seul PDF.`:SAVEMSG[r]}
+ catch(e){dm.textContent='La fusion a échoué sur un fichier. Retire-le et réessaie.'}
+});
+$('#json').addEventListener('click',async()=>{
+ const rows=COPIES.filter(c=>c.data).map(c=>({fichier:c.name,...c.data}));
+ const r=await saveFile('Reponses_Eval_Chardon.json',JSON.stringify(rows,null,1));
+ $('#deskmsg').textContent=r!=='ok'?SAVEMSG[r]:`Fichier prêt (${rows.length} élèves). Envoie-le à Claude pour la correction et le tableau des notes.`;
+});
+}
+</script>
+</body>
+</html>
